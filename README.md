@@ -406,13 +406,32 @@ and match exactly one entity.
 
 ## SearchType
 
+`SearchType<T>` checks the model's direct property names and plain value types, including in recursive logical groups.
+Values also accept `SqlFunction` comparisons, nulls, array criteria and object identities. Dot-separated paths are
+accepted for related properties; the adapter resolves and validates those paths at runtime.
+The default `SearchType` without a model remains available for dynamically constructed criteria.
+
 ```ts
-export type SearchType<T extends object = object> = Partial<Record<KeyOf<T>, any>> & Record<string, any>
+import { AND, OR, between, or } from '@itrocks/sql-functions'
+import { SearchType } from '@itrocks/storage'
+
+class Movie
+{
+	title!: string
+	year!: number
+}
+
+const criteria: SearchType<Movie> = {
+	[OR]: {
+		title: or('Alien', 'Aliens'),
+		[AND]: { title: 'Predator', year: between(1980, 1990) }
+	}
+}
 ```
 
-A `SearchType` is an object used to define search criteria for finding entities in the storage system.
-It maps property names of the target entity to the corresponding values to search for.
-This allows flexible and dynamic queries based on the properties and their expected values.
+The symbol keys avoid collisions with model properties. Groups accept either an object or an array of objects;
+array elements are ordinary `AND` condition objects. Use arrays to repeat a property in separate branches.
+These symbols are in-memory keys and are omitted by JSON serialisation. Concrete data sources implement execution.
 
 ## Result formatting options
 
@@ -459,16 +478,3 @@ const sortedUsers = dataSource.readAll(User, Sort)
 // Sorted by email ascending, then identifier descending
 const customSortUsers = dataSource.readAll(User, new Sort(['email', '-identifier']))
 ```
-
-## Planned Enhancements
-
-- **Property Paths**:
-  In future versions, [SearchType](#searchtype) will support advanced search criteria using property paths.
-  For example, to search for a User whose friends' birth city is "Paris": `{ 'friends.birthCity.name': 'Paris' }`.
-  This will simplify querying related objects.
-
-- **Search Functions**:
-  The SearchType will also support functions for more complex criteria beyond simple equality.
-  Examples include: `{ birthDate: duringYear(1976), age: greaterThan(48) }`
-
-Combining these features will be possible, such as: `{ 'friends.birthDate': before(new Date('1976-04-25')) }.`

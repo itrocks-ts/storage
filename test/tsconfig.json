@@ -6,5 +6,5 @@
 		"strict": true,
 		"types": ["node"]
 	},
-	"include": ["property-select.types.ts"]
+	"include": ["property-select.types.ts", "search.types.ts"]
 }

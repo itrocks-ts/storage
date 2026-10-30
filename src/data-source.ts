@@ -1,4 +1,7 @@
 import { Type }             from '@itrocks/class-type'
+import { AND }              from '@itrocks/sql-functions'
+import { OR }               from '@itrocks/sql-functions'
+import { SqlFunction }      from '@itrocks/sql-functions'
 import { Entity }           from './entity'
 import { Identifier }       from './entity'
 import { MayEntity }        from './entity'
@@ -8,7 +11,17 @@ import { Selection }        from './projection'
 import { SelectionError }   from './selection-error'
 
 export type Options = Option | Array<Option>
-export type SearchType<T extends object = object> = { [P in keyof T]?: any } & Record<string, any>
+
+export type SearchValue<T> = T | null | SqlFunction | readonly T[]
+	| (NonNullable<T> extends Date ? never : NonNullable<T> extends object ? Identifier | readonly Identifier[] : never)
+
+type SearchProperties<T> = { [P in keyof T]?: SearchValue<T[P]> }
+
+export type SearchType<T extends object = object> = SearchProperties<T> & {
+	id?:    SearchValue<Identifier>
+	[AND]?: SearchType<T> | readonly SearchType<T>[]
+	[OR]?:  SearchType<T> | readonly SearchType<T>[]
+} & (object extends T ? Record<string, any> : { [path: `${string}.${string}`]: unknown })
 
 export abstract class DataSource
 {
