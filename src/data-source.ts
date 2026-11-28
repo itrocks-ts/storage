@@ -18,8 +18,8 @@ export type SearchValue<T> = T | null | SqlFunction | readonly T[]
 type SearchProperties<T> = { [P in keyof T]?: SearchValue<T[P]> }
 
 export type SearchType<T extends object = object> = SearchProperties<T> & {
-	id?:    SearchValue<Identifier>
-	[AND]?: SearchType<T> | readonly SearchType<T>[]
+	id?:    SearchValue<Identifier>,
+	[AND]?: SearchType<T> | readonly SearchType<T>[],
 	[OR]?:  SearchType<T> | readonly SearchType<T>[]
 } & (object extends T ? Record<string, any> : { [path: `${string}.${string}`]: unknown })
 
