@@ -78,12 +78,12 @@ await dataSource.delete(user)
 
 ## Creating a Custom Data Source
 
-To create a custom data source implementation, extend the [DataSource](#datasource-api) abstract class
-and implement its methods:
+To create a custom data source, extend [DataSource](#datasource-api). Implement `persist()` and `remove()`
+so the shared `save()`, `delete()` and `deleteId()` methods remain available for composition.
 
 ```ts
-import { KeyOf, Type } from '@itrocks/class-type'
-import { DataSource, Entity } from '@itrocks/storage'
+import { KeyOf, ObjectOrType, Type } from '@itrocks/class-type'
+import { DataSource, Entity, Identifier, MayEntity, SearchType } from '@itrocks/storage'
 
 export class MyCustomDataSource extends DataSource
 {
@@ -91,11 +91,10 @@ export class MyCustomDataSource extends DataSource
 		super()
 		// Save custom configuration
 	}
-	async delete<T extends object>(object: Entity<T>, property: KeyOf<Entity<T>> = 'id'): Promise<T> {
-		// Custom delete logic
-	}
-	async deleteId<T extends object>(type: Type<T>, id: Identifier, property?: KeyOf<Entity<T>>) {
-		// Custom delete by id logic
+	protected override async remove<T extends object>(
+		type: ObjectOrType<T>, value: unknown, property: keyof Entity<T>
+	) {
+		// Delete rows matching the property and value.
 	}
 	async deleteRelatedId<T extends Entity>(object: T, property: KeyOf<T>, id: Identifier) {
 		// Custom delete by related object property id
@@ -115,8 +114,8 @@ export class MyCustomDataSource extends DataSource
   async readMultiple<T extends object>(type: Type<T>, ids: Identifier[]): Promise<Entity<T>[]> {
     // Custom read multiple objects 
   }
-	async save<T extends object>(object: MayEntity<T>): Promise<Entity<T>> {
-		// Custom save logic
+	protected override async persist<T extends object>(object: MayEntity<T>): Promise<Entity<T>> {
+		// Save the object and return the connected entity.
 	}
 	async search<T extends object>(type: Type<T>, search: SearchType<T> = {}): Promise<Entity<T>[]> {
 		// Custom search logic

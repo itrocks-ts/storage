@@ -2,6 +2,7 @@ import { Reverse }            from '@itrocks/sort'
 import { DataSource }         from '@itrocks/storage'
 import { Entity }             from '@itrocks/storage'
 import { Identifiers }        from '@itrocks/storage'
+import { MayEntity }          from '@itrocks/storage'
 import { Options }            from '@itrocks/storage'
 import { ProjectedObject }    from '@itrocks/storage'
 import { ProjectionCell }     from '@itrocks/storage'
@@ -30,26 +31,30 @@ class Invoice
 
 }
 
-// Every legacy abstract operation is still fulfilled without declaring select.
-class LegacyAdapter extends DataSource
+// A concrete adapter can still omit select.
+class Adapter extends DataSource
 {
 
 	close: DataSource['close'] = async () => {}
 	count: DataSource['count'] = async () => 0
-	delete: DataSource['delete'] = async object => object
-	deleteId: DataSource['deleteId'] = () => {}
 	deleteRelatedId: DataSource['deleteRelatedId'] = () => {}
 	insertRelatedId: DataSource['insertRelatedId'] = () => {}
+	protected override async persist<T extends object>(object: MayEntity<T>)
+	{
+		return this.connectObject(object, 1)
+	}
+
 	read: DataSource['read'] = async () => { throw new Error('Not used') }
 	readCollection: DataSource['readCollection'] = async () => []
 	readCollectionIds: DataSource['readCollectionIds'] = async () => []
 	readMultiple: DataSource['readMultiple'] = async () => []
-	save: DataSource['save'] = async () => { throw new Error('Not used') }
+	protected override async remove() {}
+
 	search: DataSource['search'] = async () => []
 
 }
 
-const adapter: DataSource = new LegacyAdapter()
+const adapter: DataSource = new Adapter()
 const path: SelectionPath = ['customer', 'name'] as const
 const selections: readonly Selection[] = [path, 'number', { path: 'customer', objectFields: [['name']] }]
 const options: Options = new Identifiers([1, '2', 3n] as const)

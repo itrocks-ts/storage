@@ -1,3 +1,4 @@
+import { ObjectOrType }     from '@itrocks/class-type'
 import { Type }             from '@itrocks/class-type'
 import { AND }              from '@itrocks/sql-functions'
 import { OR }               from '@itrocks/sql-functions'
@@ -38,9 +39,17 @@ export abstract class DataSource
 
 	abstract count<T extends object>(type: Type<T>, search?: SearchType<T>): Promise<number>
 
-	abstract delete<T extends object>(object: Entity<T>, property?: keyof Entity<T>): Promise<T>
+	async delete<T extends object>(object: Entity<T>, property: keyof Entity<T> = 'id'): Promise<T>
+	{
+		await this.remove(object, object[property], property)
+		return this.disconnectObject(object)
+	}
 
-	abstract deleteId<T extends object>(type: Type<T>, id: Identifier, property?: keyof Entity<T>): void
+	deleteId<T extends object>(type: ObjectOrType<T>, id: Identifier, property: keyof Entity<T> = 'id')
+		: Promise<void> | void
+	{
+		return this.remove(type, id, property)
+	}
 
 	abstract deleteRelatedId<T extends Entity>(object: T, property: keyof T, id: Identifier): void
 
@@ -81,7 +90,15 @@ export abstract class DataSource
 
 	abstract readMultiple<T extends object>(type: Type<T>, ids: Identifier[]): Promise<Entity<T>[]>
 
-	abstract save<T extends object>(object: MayEntity<T>): Promise<Entity<T>>
+	protected abstract persist<T extends object>(object: MayEntity<T>): Promise<Entity<T>>
+
+	protected abstract remove<T extends object>(type: ObjectOrType<T>, id: unknown, property: keyof Entity<T>)
+		: Promise<void>
+
+	save<T extends object>(object: MayEntity<T>): Promise<Entity<T>>
+	{
+		return this.persist(object)
+	}
 
 	abstract search<T extends object>(type: Type<T>, search?: SearchType<T>, options?: Options): Promise<Entity<T>[]>
 
