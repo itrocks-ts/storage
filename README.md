@@ -313,6 +313,9 @@ All projection types, `SelectionError`, `SelectionErrorCode` and `Identifiers` a
 `SelectionError('unsupported-selection')`. It never calls `search()`. An adapter must override `select()` to provide
 projection; this package does not resolve paths, build queries or hydrate objects.
 
+An adapter can expose the hydrated root as `row.object`. It is a partial instance containing the identifier
+and the fields loaded by the projection, suitable for rendering.
+
 ```ts
 import { dataSource, SelectionError } from '@itrocks/storage'
 

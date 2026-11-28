@@ -22,8 +22,9 @@ export type ProjectionResult<T extends object = object> = {
 }
 
 export type ProjectionRow = {
-	rootId: Identifier
-	cells: readonly ProjectionCell[]
+	cells:   readonly ProjectionCell[]
+	object?: ProjectedObject
+	rootId:  Identifier
 }
 
 export type Selection = SelectionPath | {
