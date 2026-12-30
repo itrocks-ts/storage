@@ -1,7 +1,8 @@
-import { Reverse } from '@itrocks/sort'
-import { Option }  from './option'
+import { normaliseSort }     from '@itrocks/sort'
+import type { PropertyPath } from '@itrocks/sort'
+import { Option }            from './option'
 
-export type PropertyPath  = string | Reverse
+export type { PropertyPath }
 export type PropertyPaths = Array<PropertyPath>
 
 export class Sort extends Option
@@ -12,11 +13,7 @@ export class Sort extends Option
 	constructor(properties: PropertyPaths)
 	{
 		super()
-		this.properties = properties.map(property =>
-			((typeof property === 'string') && '!-'.includes(property[0]))
-				? new Reverse(property.slice(1))
-				: property
-		)
+		this.properties = normaliseSort(properties)
 	}
 
 }

@@ -452,31 +452,20 @@ restriction; it does not execute a query or change legacy `search()` handling.
 
 ### Sort
 
-```ts
-import { Sort } from '@itrocks/data-source'
-```
-
-Use `Sort` or `new Sort()` to order results by the default sort order
-defined by the [@Sort](https://github.com/itrocks-ts/sort) decorator.
-
-Use `new Sort(['property1', 'propertyN'])` to order results by the values of the specified property paths.
-
-Property paths prefixed with `'-'` will be sorted in descending order.
-
-**Example:**
+Use `Sort` or `new Sort([])` to request the default order defined by the
+[`@Sort` decorator](https://github.com/itrocks-ts/sort#descending-order).
+Pass an array of paths to specify a custom order. Prefix a path with `-` for descending order.
 
 ```ts
-import { Sort } from '@itrocks/data-source'
-import { User } from '@itrocks/user'
+import { dataSource } from '@itrocks/storage'
+import { Sort }       from '@itrocks/storage'
+import { User }       from '@itrocks/user'
 
-// (...)
+const source = dataSource()
 
-// No sorting applied
-const unsortedUsers = dataSource.readAll(User)
+const unsortedUsers = await source.readAll(User)
+const sortedUsers   = await source.readAll(User, Sort)
 
-// Sorted by the default order defined with @Sort
-const sortedUsers = dataSource.readAll(User, Sort)
-
-// Sorted by email ascending, then identifier descending
-const customSortUsers = dataSource.readAll(User, new Sort(['email', '-identifier']))
+// Sort by email in ascending order, then by identifier in descending order.
+const customSortUsers = await source.readAll(User, new Sort(['email', '-id']))
 ```
